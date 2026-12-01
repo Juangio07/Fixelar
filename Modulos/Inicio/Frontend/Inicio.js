@@ -6,9 +6,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (canvas && context && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const particles = [];
     const resizeCanvas = () => { const ratio = Math.min(window.devicePixelRatio || 1, 2); canvas.width = window.innerWidth * ratio; canvas.height = window.innerHeight * ratio; canvas.style.width = `${window.innerWidth}px`; canvas.style.height = `${window.innerHeight}px`; context.setTransform(ratio, 0, 0, ratio, 0, 0); };
-    const createParticles = () => { particles.length = 0; const total = Math.min(70, Math.max(28, Math.floor(window.innerWidth / 20))); for (let index = 0; index < total; index += 1) particles.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, vx: (Math.random() - .5) * .16, vy: (Math.random() - .5) * .16, size: Math.random() * 1.5 + .5 }); };
-    const drawParticles = () => { context.clearRect(0, 0, window.innerWidth, window.innerHeight); particles.forEach((particle, index) => { particle.x += particle.vx; particle.y += particle.vy; if (particle.x < -10 || particle.x > window.innerWidth + 10) particle.vx *= -1; if (particle.y < -10 || particle.y > window.innerHeight + 10) particle.vy *= -1; context.fillStyle = "rgba(98,236,30,.48)"; context.beginPath(); context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); context.fill(); particles.slice(index + 1).forEach((other) => { const dx = particle.x - other.x; const dy = particle.y - other.y; const distance = Math.hypot(dx, dy); if (distance < 125) { context.strokeStyle = `rgba(98,236,30,${.12 * (1 - distance / 125)})`; context.lineWidth = .6; context.beginPath(); context.moveTo(particle.x, particle.y); context.lineTo(other.x, other.y); context.stroke(); } }); }); requestAnimationFrame(drawParticles); };
-    resizeCanvas(); createParticles(); drawParticles(); window.addEventListener("resize", () => { resizeCanvas(); createParticles(); }, { passive: true });
+    const createParticles = () => { particles.length = 0; const total = Math.min(52, Math.max(24, Math.floor(window.innerWidth / 28))); for (let index = 0; index < total; index += 1) particles.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, vx: (Math.random() - .5) * .16, vy: (Math.random() - .5) * .16, size: Math.random() * 1.5 + .5 }); };
+    let frame = 0;
+    const drawParticles = () => { if (document.hidden) return; frame += 1; context.clearRect(0, 0, window.innerWidth, window.innerHeight); particles.forEach((particle, index) => { particle.x += particle.vx; particle.y += particle.vy; if (particle.x < -10 || particle.x > window.innerWidth + 10) particle.vx *= -1; if (particle.y < -10 || particle.y > window.innerHeight + 10) particle.vy *= -1; context.fillStyle = "rgba(98,236,30,.48)"; context.beginPath(); context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); context.fill(); if (frame % 2) return; for (let otherIndex = index + 1; otherIndex < particles.length; otherIndex += 1) { const other = particles[otherIndex]; const distance = Math.hypot(particle.x - other.x, particle.y - other.y); if (distance < 115) { context.strokeStyle = `rgba(98,236,30,${.12 * (1 - distance / 115)})`; context.lineWidth = .6; context.beginPath(); context.moveTo(particle.x, particle.y); context.lineTo(other.x, other.y); context.stroke(); } } }); requestAnimationFrame(drawParticles); };
+    resizeCanvas(); createParticles(); drawParticles(); window.addEventListener("resize", () => { resizeCanvas(); createParticles(); }, { passive: true }); document.addEventListener("visibilitychange", () => { if (!document.hidden) drawParticles(); }, { passive: true });
   }
   const root = document.documentElement;
   const themeToggle = document.querySelector("#themeToggle");
@@ -23,9 +24,143 @@ document.addEventListener("DOMContentLoaded", () => {
   themeToggle?.addEventListener("click", () => { const next = root.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("fixelar-theme", next); applyTheme(next); });
 
   const app = window.FIXELAR_APP;
+  const reviewStorageKey = "fixelar-reviews-v1";
+  const reviewModal = document.querySelector("#reviewModal");
+  if (reviewModal && reviewModal.parentElement !== document.body) document.body.append(reviewModal);
+  const reviewForm = document.querySelector("#reviewForm");
+  const reviewsList = document.querySelector("#reviewsList");
+  const reviewFloatButton = document.querySelector("#reviewFloatButton");
+  let reviewsCarousel = null;
+  let reviewPrev = null;
+  let reviewNext = null;
+  let reviewTrack = null;
+  let reviewMoving = false;
+  let reviewAutoTimer = null;
+  if (reviewsList) {
+    reviewsCarousel = document.createElement("div");
+    reviewsCarousel.className = "reviews-carousel";
+    reviewPrev = document.createElement("button");
+    reviewPrev.className = "reviews-carousel-button";
+    reviewPrev.type = "button";
+    reviewPrev.setAttribute("aria-label", "Reseña anterior");
+    reviewPrev.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
+    reviewNext = document.createElement("button");
+    reviewNext.className = "reviews-carousel-button";
+    reviewNext.type = "button";
+    reviewNext.setAttribute("aria-label", "Siguiente reseña");
+    reviewNext.innerHTML = '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+    reviewsList.parentElement.insertBefore(reviewsCarousel, reviewsList);
+    reviewsCarousel.append(reviewPrev, reviewsList, reviewNext);
+  }
+  reviewFloatButton && document.querySelector("#reviewsTitle")?.parentElement?.append(reviewFloatButton);
+  const closeReviewModal = () => { if (reviewModal) reviewModal.hidden = true; document.body.classList.remove("modal-open"); };
+  reviewModal?.querySelectorAll("[data-close-review]").forEach((element) => element.addEventListener("click", closeReviewModal));
+  const readReviews = () => { try { const stored = JSON.parse(localStorage.getItem(reviewStorageKey) || "[]"); return Array.isArray(stored) ? stored : []; } catch { return []; } };
+  const ensureReviewTrack = () => { if (!reviewsList) return null; let track = reviewsList.querySelector(".reviews-track"); if (!track) { track = document.createElement("div"); track.className = "reviews-track"; while (reviewsList.firstChild) track.append(reviewsList.firstChild); reviewsList.append(track); } return track; };
+  let reviewPosition = 0;
+  let reviewTotal = 0;
+  let reviewStep = 0;
+  let reviewMoveTimer = null;
+  const measureReviewStep = () => { const card = reviewTrack?.querySelector(".review-card"); if (!card) return 0; const gap = Number.parseFloat(window.getComputedStyle(reviewTrack).gap) || 14; return card.getBoundingClientRect().width + gap; };
+  const setReviewPosition = (animate) => { if (!reviewTrack || !reviewStep) return; reviewTrack.style.transition = animate ? "" : "none"; reviewTrack.style.transform = `translate3d(-${reviewPosition * reviewStep}px, 0, 0)`; };
+  const prepareReviewTrack = () => {
+    reviewTrack = ensureReviewTrack();
+    if (!reviewTrack) return;
+    const cards = [...reviewTrack.querySelectorAll(".review-card:not(.is-clone)")];
+    reviewTotal = cards.length;
+    reviewPosition = 0;
+    if (!reviewTotal) { reviewStep = 0; reviewTrack.style.transition = "none"; reviewTrack.style.transform = "translate3d(0, 0, 0)"; return; }
+    if (reviewTotal <= 4) {
+      reviewTrack.replaceChildren(...cards);
+      reviewStep = measureReviewStep();
+      setReviewPosition(false);
+      requestAnimationFrame(() => { if (reviewTrack) reviewTrack.style.transition = ""; });
+      return;
+    }
+    const clones = cards.map((card) => card.cloneNode(true));
+    const allCards = [...clones, ...cards, ...cards.map((card) => card.cloneNode(true))];
+    allCards.forEach((card, index) => { if (index < reviewTotal || index >= reviewTotal * 2) { card.classList.add("is-clone"); card.setAttribute("aria-hidden", "true"); } });
+    reviewTrack.replaceChildren(...allCards);
+    reviewStep = measureReviewStep();
+    reviewPosition = reviewTotal;
+    setReviewPosition(false);
+    requestAnimationFrame(() => { if (reviewTrack) reviewTrack.style.transition = ""; });
+  };
+  const updateReviewControls = () => { prepareReviewTrack(); const hasMoreThanVisible = reviewTotal > 4; reviewPrev?.toggleAttribute("hidden", !hasMoreThanVisible); reviewNext?.toggleAttribute("hidden", !hasMoreThanVisible); };
+  const renderReviews = () => { const reviews = readReviews(); const average = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0; const averageNode = document.querySelector("#reviewsAverage"); const starsNode = document.querySelector("#reviewsAverageStars"); const countNode = document.querySelector("#reviewsCount"); if (averageNode) averageNode.textContent = average.toFixed(1); if (starsNode) { starsNode.innerHTML = Array.from({ length: 5 }, (_, index) => `<i class="fa-solid fa-star${index < Math.round(average) ? " is-filled" : ""}" aria-hidden="true"></i>`).join(""); } if (countNode) countNode.textContent = reviews.length ? `${reviews.length} reseña${reviews.length === 1 ? "" : "s"}` : "Aún no hay reseñas"; if (reviewsList) reviewsList.innerHTML = reviews.length ? reviews.map((review) => `<article class="review-card"><div class="review-card-top"><strong>${review.name}</strong><span>${Array.from({ length: 5 }, (_, index) => `<i class="fa-solid fa-star${index < review.rating ? " is-filled" : ""}" aria-hidden="true"></i>`).join("")}</span></div><p>${review.text}</p></article>`).join("") : `<p class="reviews-empty">Sé la primera persona en compartir su experiencia con Fixelar.</p>`; };
+  renderReviews();
+  updateReviewControls();
+  reviewForm?.addEventListener("submit", (event) => { event.preventDefault(); const formData = new FormData(reviewForm); const reviews = readReviews(); reviews.unshift({ name: String(formData.get("name")).trim(), rating: Number(formData.get("rating")), text: String(formData.get("text")).trim() }); localStorage.setItem(reviewStorageKey, JSON.stringify(reviews.slice(0, 50))); reviewForm.reset(); const feedback = document.querySelector("#reviewFeedback"); if (feedback) feedback.textContent = "Tu reseña se guardó en este navegador."; renderReviews(); updateReviewControls(); });
+  reviewFloatButton?.addEventListener("click", () => { if (!reviewModal) return; reviewModal.hidden = !reviewModal.hidden; document.body.classList.toggle("modal-open", !reviewModal.hidden); if (!reviewModal.hidden) document.querySelector("#reviewName")?.focus(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && reviewModal && !reviewModal.hidden) closeReviewModal(); });
+  const moveReviewSlide = (direction) => {
+    if (!reviewTrack || reviewTotal <= 4 || reviewMoving || !reviewStep) return;
+    reviewMoving = true;
+    reviewPosition += direction;
+    setReviewPosition(true);
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      reviewTrack?.removeEventListener("transitionend", settle);
+      if (reviewMoveTimer) window.clearTimeout(reviewMoveTimer);
+      const needsLoopReset = reviewPosition <= 0 || reviewPosition >= reviewTotal * 2;
+      if (needsLoopReset) {
+        reviewPosition = reviewTotal;
+        setReviewPosition(false);
+        reviewTrack?.getBoundingClientRect();
+        requestAnimationFrame(() => { if (reviewTrack) reviewTrack.style.transition = ""; reviewMoving = false; });
+      } else {
+        reviewMoving = false;
+      }
+    };
+    reviewTrack.addEventListener("transitionend", settle, { once: true });
+    reviewMoveTimer = window.setTimeout(settle, 700);
+  };
+  let reviewDragStart = null;
+  const pauseReviewAuto = () => { if (reviewAutoTimer) { window.clearTimeout(reviewAutoTimer); reviewAutoTimer = null; } };
+  const restartReviewAuto = (delay = 4200) => { pauseReviewAuto(); reviewAutoTimer = window.setTimeout(() => { reviewAutoTimer = null; moveReviewSlide(1); restartReviewAuto(); }, delay); };
+  const manualReviewMove = (direction) => { pauseReviewAuto(); moveReviewSlide(direction); restartReviewAuto(10000); };
+  reviewsList?.addEventListener("pointerdown", (event) => { if (event.pointerType === "mouse" && event.button !== 0) return; pauseReviewAuto(); reviewDragStart = event.clientX; reviewsList.classList.add("is-dragging"); reviewsList.setPointerCapture?.(event.pointerId); });
+  reviewsList?.addEventListener("pointerup", (event) => { if (reviewDragStart === null) return; const distance = event.clientX - reviewDragStart; reviewDragStart = null; reviewsList.classList.remove("is-dragging"); if (Math.abs(distance) > 40) manualReviewMove(distance < 0 ? 1 : -1); else restartReviewAuto(10000); });
+  reviewsList?.addEventListener("pointercancel", () => { reviewDragStart = null; reviewsList.classList.remove("is-dragging"); restartReviewAuto(10000); });
+  reviewPrev?.addEventListener("click", () => manualReviewMove(-1));
+  reviewNext?.addEventListener("click", () => manualReviewMove(1));
+  restartReviewAuto();
   const serviceGrid = document.querySelector("#service-grid");
   if (app?.services && serviceGrid) {
-    serviceGrid.innerHTML = app.services.map((service) => `<article class="service-card interactive-card"><div class="service-icon"><i class="fa-solid ${service.icon}" aria-hidden="true"></i></div><h3>${service.name}</h3><p>${service.description}</p><a href="#contacto" aria-label="Solicitar ${service.name}">Conocer solución <i class="fa-solid fa-arrow-right"></i></a></article>`).join("");
+    const serviceDetails = {
+      "soluciones-tecnologicas": {
+        eyebrow: "SOLUCIONES TECNOLÓGICAS",
+        title: "Tecnología que ordena tu avance.",
+        lead: "Diseñamos soluciones digitales alineadas con los objetivos, procesos y oportunidades de tu empresa.",
+        points: ["Entendemos tus retos y prioridades", "Diseñamos una dirección tecnológica clara", "Construimos una base preparada para evolucionar"],
+      },
+      "desarrollo-web": { eyebrow: "DESARROLLO WEB", title: "Una presencia digital lista para avanzar.", lead: "Creamos sitios web profesionales, responsive y preparados para convertir visitas en oportunidades.", points: ["Estructura clara para tus objetivos", "Experiencia coherente en cada pantalla", "Base preparada para crecer contigo"] },
+      "desarrollo-software": { eyebrow: "DESARROLLO DE SOFTWARE", title: "Software pensado para tu forma de trabajar.", lead: "Construimos software a medida para resolver procesos específicos y mejorar la operación.", points: ["Analizamos el proceso que quieres mejorar", "Organizamos una solución comprensible", "Acompañamos la evolución del producto"] },
+      "desarrollo-de-apps": { eyebrow: "DESARROLLO DE APPS", title: "Ideas que se convierten en experiencias útiles.", lead: "Convertimos ideas y procesos en aplicaciones claras, útiles y preparadas para crecer.", points: ["Definimos el propósito de la aplicación", "Priorizamos una experiencia sencilla", "Diseñamos una base preparada para evolucionar"] },
+      automatizaciones: { eyebrow: "AUTOMATIZACIONES", title: "Menos tareas repetitivas. Más claridad.", lead: "Reducimos tareas repetitivas, errores y tiempos operativos mediante automatización.", points: ["Identificamos oportunidades de mejora", "Ordenamos el flujo de trabajo", "Acompañamos la implementación de la solución"] },
+      "asesoria-tecnologica": { eyebrow: "ASESORÍA TECNOLÓGICA", title: "Decisiones tecnológicas con dirección.", lead: "Te ayudamos a priorizar necesidades y tomar mejores decisiones tecnológicas.", points: ["Ponemos contexto a tus necesidades", "Priorizamos lo que realmente importa", "Definimos próximos pasos comprensibles"] },
+      "impulso-para-empresas": { eyebrow: "IMPULSO PARA EMPRESAS", title: "Una base digital para seguir creciendo.", lead: "Combinamos estrategia, diseño y desarrollo para impulsar la evolución digital de tu empresa.", points: ["Conectamos objetivos y oportunidades", "Organizamos una ruta de transformación", "Construimos claridad para avanzar"] },
+    };
+    serviceGrid.innerHTML = app.services.map((service) => {
+      return `<article class="service-card interactive-card"><div class="service-icon"><i class="fa-solid ${service.icon}" aria-hidden="true"></i></div><h3>${service.name}</h3><p>${service.description}</p><a href="#servicio-${service.slug}" data-service="${service.slug}" aria-label="Conocer ${service.name}">Conocer solución <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>`;
+    }).join("");
+    const serviceModal = document.querySelector("#serviceModal");
+    const serviceModalContent = document.querySelector("#serviceModalContent");
+    const closeServiceModal = () => { if (serviceModal) { serviceModal.hidden = true; document.body.classList.remove("modal-open"); } };
+    const openServiceModal = (trigger) => {
+      const detail = serviceDetails[trigger.dataset.service] || { eyebrow: "SERVICIO Fixelar", title: trigger.dataset.service, lead: "Conoce cómo podemos ayudarte a avanzar con tecnología.", points: [] };
+      if (!serviceModalContent || !serviceModal) return;
+      const serviceIcon = trigger.closest(".service-card")?.querySelector(".service-icon i")?.className || "fa-solid fa-layer-group";
+      serviceModalContent.innerHTML = `<div class="service-modal-copy"><p class="eyebrow">${detail.eyebrow}</p><h2 id="serviceModalTitle">${detail.title}</h2><p class="service-modal-lead">${detail.lead}</p><ul>${detail.points.map((point) => `<li><i class="fa-solid fa-check" aria-hidden="true"></i>${point}</li>`).join("")}</ul><a class="button" href="#contacto" data-close-service>Hablemos de tu proyecto <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div><div class="service-modal-visual" aria-hidden="true"><div class="service-visual-grid"></div><div class="service-visual-orb"></div><div class="service-visual-mark"><img src="../../../Assets/Logos/Logo.png" alt=""><i class="${serviceIcon}"></i></div><span>FIXELAR / SOLUTION_READY</span></div>`;
+      serviceModal.hidden = false; document.body.classList.add("modal-open");
+      serviceModal.querySelector("[data-close-service]")?.addEventListener("click", (event) => { event.preventDefault(); closeServiceModal(); window.setTimeout(() => document.querySelector("#contacto")?.scrollIntoView({ behavior: "smooth" }), 0); }, { once: true });
+    };
+    serviceGrid.addEventListener("click", (event) => { const trigger = event.target.closest("[data-service]"); if (trigger) { event.preventDefault(); openServiceModal(trigger); } });
+    document.querySelector("#closeServiceModal")?.addEventListener("click", closeServiceModal);
+    serviceModal?.querySelector("[data-close-service-modal]")?.addEventListener("click", closeServiceModal);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && serviceModal && !serviceModal.hidden) closeServiceModal(); });
   }
   const grid = document.querySelector("#application-grid");
   if (app?.applications && grid) {
@@ -63,6 +198,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
     const moveCarousel = (direction) => { activeCard = (activeCard + direction + cards.length) % cards.length; updateCarousel(); };
+    let appAutoTimer = null;
+    const pauseAppsAuto = () => { if (appAutoTimer) { window.clearTimeout(appAutoTimer); appAutoTimer = null; } };
+    const restartAppsAuto = (delay = 4200) => { pauseAppsAuto(); appAutoTimer = window.setTimeout(() => { appAutoTimer = null; moveCarousel(1); restartAppsAuto(); }, delay); };
     const activateCard = (card) => {
       const now = Date.now();
       if (now - lastCardActivation < 350) return;
@@ -71,20 +209,18 @@ document.addEventListener("DOMContentLoaded", () => {
       lastCardActivation = now;
       activeCard = index;
       updateCarousel();
-      clearInterval(autoRotate);
-      autoRotate = setInterval(() => moveCarousel(1), 4200);
+      pauseAppsAuto();
+      restartAppsAuto(10000);
     };
-    document.querySelector("#carouselPrev")?.addEventListener("click", () => moveCarousel(-1));
-    document.querySelector("#carouselNext")?.addEventListener("click", () => moveCarousel(1));
-    let autoRotate = setInterval(() => moveCarousel(1), 4200);
+    document.querySelector("#carouselPrev")?.addEventListener("click", () => { pauseAppsAuto(); moveCarousel(-1); restartAppsAuto(10000); });
+    document.querySelector("#carouselNext")?.addEventListener("click", () => { pauseAppsAuto(); moveCarousel(1); restartAppsAuto(10000); });
     const carousel = document.querySelector(".application-carousel");
-    carousel?.addEventListener("mouseenter", () => clearInterval(autoRotate));
-    carousel?.addEventListener("mouseleave", () => { autoRotate = setInterval(() => moveCarousel(1), 4200); });
     let dragStart = null;
     let dragCard = null;
     let dragDistance = 0;
     let ignoreClickUntil = 0;
     grid.addEventListener("pointerdown", (event) => {
+      pauseAppsAuto();
       dragStart = event.clientX;
       dragDistance = 0;
       dragCard = event.target.closest(".app-card");
@@ -98,19 +234,21 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Math.abs(distance) > 45) {
         ignoreClickUntil = Date.now() + 250;
         moveCarousel(distance < 0 ? 1 : -1);
+        restartAppsAuto(10000);
       }
       else if (dragCard) activateCard(dragCard);
       dragStart = null;
       dragCard = null;
       dragDistance = 0;
     });
-    grid.addEventListener("pointercancel", () => { dragStart = null; });
+    grid.addEventListener("pointercancel", () => { dragStart = null; dragCard = null; dragDistance = 0; restartAppsAuto(10000); });
     grid.addEventListener("click", (event) => {
       if (Date.now() < ignoreClickUntil || dragDistance > 10) return;
       const card = event.target.closest(".app-card");
       if (card) activateCard(card);
     });
     updateCarousel();
+    restartAppsAuto();
   }
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".site-nav");

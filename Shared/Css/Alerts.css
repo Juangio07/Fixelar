@@ -1,0 +1,126 @@
+.fixelar-alerts {
+  position: fixed;
+  top: 94px;
+  right: 22px;
+  z-index: 60;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.fixelar-alert {
+  display: grid;
+  grid-template-columns: 22px 1fr 24px;
+  align-items: start;
+  gap: 11px;
+  padding: 14px 13px;
+  border: 1px solid var(--web-line);
+  border-left: 3px solid var(--web-green);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgb(13 32 57 / 97%), rgb(7 20 38 / 98%));
+  box-shadow:
+    0 18px 42px rgb(0 0 0 / 28%),
+    0 0 24px rgb(74 202 255 / 9%);
+  color: var(--web-text);
+  pointer-events: auto;
+  animation: fixelar-alert-in 0.25s cubic-bezier(0.22, 0.95, 0.28, 1) both;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+.fixelar-alert.is-leaving {
+  opacity: 0;
+  transform: translateX(18px) scale(0.96);
+}
+.fixelar-alert-icon {
+  margin-top: 2px;
+  color: var(--web-green);
+  font-size: 17px;
+}
+.fixelar-alert-content {
+  min-width: 0;
+}
+.fixelar-alert-content strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.fixelar-alert-content p {
+  margin-top: 4px;
+  color: var(--web-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.fixelar-alert-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--web-muted);
+  cursor: pointer;
+}
+.fixelar-alert-close:hover {
+  color: var(--web-text);
+  background: rgb(255 255 255 / 8%);
+}
+.fixelar-alert-success {
+  border-left-color: var(--web-green);
+}
+.fixelar-alert-error {
+  border-left-color: #ff5572;
+}
+.fixelar-alert-warning {
+  border-left-color: #f4c84e;
+}
+.fixelar-alert-info {
+  border-left-color: #4acaff;
+}
+.fixelar-alert-success .fixelar-alert-icon {
+  color: var(--web-green);
+}
+.fixelar-alert-error .fixelar-alert-icon {
+  color: #ff5572;
+}
+.fixelar-alert-warning .fixelar-alert-icon {
+  color: #f4c84e;
+}
+.fixelar-alert-info .fixelar-alert-icon {
+  color: #4acaff;
+}
+:root[data-theme="light"] .fixelar-alert {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 98%),
+    rgb(232 242 250 / 98%)
+  );
+  box-shadow:
+    0 18px 42px rgb(7 20 38 / 17%),
+    0 0 24px rgb(37 99 235 / 10%);
+}
+@keyframes fixelar-alert-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@media (max-width: 700px) {
+  .fixelar-alerts {
+    top: 86px;
+    right: 16px;
+    width: calc(100vw - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fixelar-alert,
+  .fixelar-alert.is-leaving {
+    animation: none;
+    transition: opacity 0.01ms;
+  }
+}

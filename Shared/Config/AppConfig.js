@@ -29,7 +29,7 @@ window.FIXELAR_APP = Object.freeze({
     primaryAction: "Solicita una asesoría",
     secondaryAction: "Explora nuestras soluciones"
   },
-  navigation: ["Inicio", "Soluciones", "Servicios", "Aplicaciones", "Cómo funciona", "Nosotros", "Contacto"],
+  navigation: ["Inicio", "Soluciones", "Servicios", "Aplicaciones", "Cómo funciona", "Nosotros", "Experiencias", "Contacto"],
   services: [
     { name: "Soluciones tecnológicas", slug: "soluciones-tecnologicas", description: "Diseñamos soluciones digitales alineadas con los objetivos, procesos y oportunidades de cada empresa.", icon: "fa-lightbulb" },
     { name: "Desarrollo web", slug: "desarrollo-web", description: "Creamos sitios web profesionales, responsive y preparados para convertir visitas en oportunidades.", icon: "fa-globe" },

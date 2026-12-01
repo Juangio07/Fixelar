@@ -7,14 +7,19 @@
   <meta name="keywords" content="soluciones tecnológicas, desarrollo web, desarrollo de software, desarrollo de apps, automatizaciones, asesoría tecnológica, impulso para empresas">
   <meta name="theme-color" content="#071426">
   <title>Soluciones tecnológicas y desarrollo de software | Fixelar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="icon" type="image/png" href="../../../Assets/Logos/Logo.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="../../../Shared/Css/Variables.css">
   <link rel="stylesheet" href="../../../Shared/Css/Global.css">
-  <link rel="stylesheet" href="Inicio.css?v=20261113-46">
+  <link rel="stylesheet" href="../../../Shared/Css/Alerts.css?v=20261117-01">
+  <link rel="stylesheet" href="Inicio.css?v=20261201-02">
   <script defer src="../../../Shared/Config/AppConfig.js"></script>
   <script defer src="../../../Shared/Config/FixelarGlobal.js"></script>
-  <script defer src="Inicio.js?v=20261113-12"></script>
+  <script defer src="../../../Shared/Componentes/Alertas.js?v=20261117-01"></script>
+  <script defer src="Inicio.js?v=20261201-16"></script>
 </head>
 <body>
   <canvas id="techCanvas" class="tech-canvas" aria-hidden="true"></canvas>
@@ -22,7 +27,7 @@
     <a class="brand" href="#inicio" aria-label="Fixelar, inicio"><img class="theme-logo" src="../../../Assets/Logos/ImagotipoClaro.png" alt="Fixelar"></a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir navegación"><i class="fa-solid fa-bars"></i></button>
     <nav id="site-navigation" class="site-nav" aria-label="Navegación principal">
-      <a class="active" href="#inicio">Inicio</a><a href="#soluciones">Soluciones</a><a href="#servicios">Servicios</a><a href="#aplicaciones">Aplicaciones</a><a href="#como-funciona">Cómo funciona</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a>
+      <a class="active" href="#inicio">Inicio</a><a href="#soluciones">Soluciones</a><a href="#servicios">Servicios</a><a href="#aplicaciones">Aplicaciones</a><a href="#como-funciona">Cómo funciona</a><a href="#nosotros">Nosotros</a><a href="#reseñas">Experiencias</a><a href="#contacto">Contacto</a>
     </nav>
     <div class="header-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Activar modo claro" title="Activar modo claro"><i class="fa-solid fa-sun" aria-hidden="true"></i></button><button class="button button-small button-outline" id="openAccess" type="button">Acceder <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></div>
   </header>
@@ -39,10 +44,20 @@
     <section id="como-funciona" class="section-wrap steps-section reveal"><div class="section-heading"><div><p class="eyebrow">Cómo funciona</p><h2>Empieza con lo que<br><span>tu empresa necesita.</span></h2></div><p>Una ruta simple para convertir un reto concreto en una solución digital útil.</p></div><div class="steps"><article><span>01</span><i class="fa-solid fa-compass"></i><h3>Entendemos tu reto</h3><p>Conocemos tu empresa, tus procesos y tus objetivos.</p></article><article><span>02</span><i class="fa-solid fa-sliders"></i><h3>Definimos la solución</h3><p>Seleccionamos la estrategia tecnológica más adecuada.</p></article><article><span>03</span><i class="fa-solid fa-arrow-trend-up"></i><h3>Te ayudamos a avanzar</h3><p>Construimos una base preparada para crecer contigo.</p></article></div></section>
     <section id="membresias" class="section-wrap membership"><div><p class="eyebrow">Membresías</p><h2>Una forma flexible de<br><span>crecer contigo.</span></h2></div><div class="membership-note"><i class="fa-solid fa-sparkles"></i><p>Estamos preparando una experiencia de membresías pensada para acompañar cada etapa de tu negocio.</p><span>Próximamente conocerás más detalles.</span></div></section>
     <section id="nosotros" class="section-wrap about reveal"><div class="about-mark"><img src="../../../Assets/Logos/Logo.png" alt="Logo de Fixelar"></div><div><p class="eyebrow">Sobre Fixelar</p><h2>Una empresa.<br><span>Una familia de soluciones.</span></h2><p class="section-lead">Fixelar desarrolla soluciones tecnológicas, software y aplicaciones especializadas que comparten una misma idea: la tecnología debe dar claridad, no añadir complejidad.</p></div></section>
+    <section id="reseñas" class="section-wrap reviews-section reveal" aria-labelledby="reviewsTitle"><div class="section-heading"><div><p class="eyebrow">Experiencias Fixelar</p><h2 id="reviewsTitle">Tu opinión nos ayuda a <span>avanzar.</span></h2></div><p>Comparte tu experiencia con Fixelar y ayuda a otras empresas a conocernos.</p></div><div class="reviews-layout"><div class="reviews-summary"><strong id="reviewsAverage">0.0</strong><div class="reviews-stars" id="reviewsAverageStars" aria-label="Promedio de 0 de 5 estrellas"></div><span id="reviewsCount">Aún no hay reseñas</span></div><div class="review-modal" id="reviewModal" hidden><div class="access-backdrop" data-close-review></div><form id="reviewForm" class="review-form access-dialog" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle"><button class="access-close review-close" type="button" data-close-review aria-label="Cerrar calificación"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><img class="access-logo" src="../../../Assets/Logos/Logo.png" alt="Fixelar"><p class="eyebrow">Experiencias Fixelar</p><h2 id="reviewModalTitle">Califica Fixelar</h2><label for="reviewName">Tu nombre</label><input id="reviewName" name="name" type="text" maxlength="80" autocomplete="name" required><fieldset><legend>Tu calificación</legend><div class="review-rating-input" role="radiogroup" aria-label="Selecciona una calificación"><label><input type="radio" name="rating" value="1" required><i class="fa-solid fa-star" aria-hidden="true"></i><span>1</span></label><label><input type="radio" name="rating" value="2"><i class="fa-solid fa-star" aria-hidden="true"></i><span>2</span></label><label><input type="radio" name="rating" value="3"><i class="fa-solid fa-star" aria-hidden="true"></i><span>3</span></label><label><input type="radio" name="rating" value="4"><i class="fa-solid fa-star" aria-hidden="true"></i><span>4</span></label><label><input type="radio" name="rating" value="5"><i class="fa-solid fa-star" aria-hidden="true"></i><span>5</span></label></div></fieldset><label for="reviewText">Tu reseña</label><textarea id="reviewText" name="text" maxlength="500" rows="4" required></textarea><button class="button" type="submit">Publicar reseña <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><p class="review-feedback" id="reviewFeedback" aria-live="polite"></p></form></div></div><div class="reviews-list" id="reviewsList" aria-live="polite"></div></section>
+    <button class="review-float-button" id="reviewFloatButton" type="button"><i class="fa-solid fa-star" aria-hidden="true"></i> Califica Fixelar</button>
     <section id="contacto" class="section-wrap contact reveal"><p class="eyebrow">Hablemos de tu proyecto</p><h2>El próximo paso de tu empresa<br><span>puede empezar aquí.</span></h2><p>Cuéntanos qué quieres mejorar, automatizar o construir.</p><a class="button" href="mailto:hola@fixelar.com">Solicita una asesoría <i class="fa-solid fa-arrow-right"></i></a></section>
     <section id="acceder" class="access-note section-wrap"><i class="fa-solid fa-lock"></i><span>El acceso a las aplicaciones estará disponible próximamente.</span></section>
   </main>
+  <div id="fixelarAlerts" class="fixelar-alerts" aria-live="polite" aria-atomic="false"></div>
   <footer class="site-footer section-wrap"><a class="brand" href="#inicio"><img class="theme-logo" src="../../../Assets/Logos/ImagotipoClaro.png" alt="Fixelar"></a><p>Software con claridad para negocios que avanzan.</p><span>© 2026 Fixelar</span></footer>
+  <div class="service-modal" id="serviceModal" hidden>
+    <div class="access-backdrop" data-close-service-modal></div>
+    <section class="service-dialog" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+      <button class="access-close" id="closeServiceModal" type="button" aria-label="Cerrar información del servicio"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <div class="service-modal-content" id="serviceModalContent"></div>
+    </section>
+  </div>
   <div class="contact-float">
     <div class="contact-float-card" id="contactFloatCard" hidden>
       <p class="contact-float-eyebrow">Hablemos</p>

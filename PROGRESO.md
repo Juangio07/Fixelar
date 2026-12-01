@@ -142,6 +142,78 @@ Cambios recientes registrados:
 
 ## 10. Última actualización
 
+**2026-11-17** — Se actualizaron las rutas tras renombrar la página individual a `Modulos/Servicios/Soluciones/Soluciones.html`, con sus archivos `Soluciones.css` y `Soluciones.js`. La tarjeta de Soluciones tecnológicas en Inicio ahora apunta a la nueva ubicación y se corrigieron las referencias internas de estilos y scripts.
+
+**2026-11-17** — Se creó la página individual `Modulos/Servicios/Soluciones/Soluciones.html` para Soluciones tecnológicas, con diseño glassmorphism inspirado en la referencia pero adaptado a Fixelar: hero interactivo, panel translúcido, escáner, partículas, pilares de solución, sección de valor y CTA a WhatsApp. Se conectó la tarjeta “Soluciones tecnológicas” de Inicio con esta página; los demás servicios continúan enlazando a Contacto hasta crear sus páginas individuales.
+
+**2026-11-17** — Se alineó la página individual de Soluciones con la identidad efectiva de Inicio: carga de `DM Sans` y `Manrope`, tokens visuales compartidos, header fijo, espaciado, botones, estados hover, superficies y contraste coherentes con Fixelar. Se conservó el glassmorphism como tratamiento específico del servicio, integrado con el fondo navy y los acentos verde/azul de la marca. Se marcó Servicios como la sección activa en el header. Verificaciones: `node --check Modulos/Servicios/Soluciones/Soluciones.js` y `git diff --check` sin errores.
+
+**2026-11-17** — Se reorganizó la experiencia de Servicios para que las tarjetas ya no redirijan fuera de Inicio. `Modulos/Inicio/Frontend/Inicio.js` ahora abre un modal reutilizable con información específica del servicio, puntos clave y llamado a la acción hacia Contacto. `Inicio.html` incorpora el diálogo accesible y `Inicio.css` añade sus estados, superficies Fixelar, modo claro y responsive. La antigua página individual de Soluciones se conserva sin eliminar.
+
+**2026-11-17** — Se eliminó también la excepción de Soluciones tecnológicas: ninguna tarjeta de Servicios redirige a `Soluciones.html`. Todas abren la card informativa dentro de `Inicio.html`, manteniendo el mismo diseño de la página.
+
+**2026-11-17** — Se aplicó una optimización de rendimiento sin cambiar diseño ni funcionalidad: se añadieron `preconnect` para fuentes/CDN, se redujo el costo del canvas de partículas limitando partículas y conexiones, se pausó la animación cuando la pestaña no está visible y se actualizó el versionado de recursos para evitar caché obsoleto. Verificaciones: `node --check Modulos/Inicio/Frontend/Inicio.js` y `git diff --check` sin errores.
+
+**2026-11-26** — Se añadió una primera versión frontend de reseñas propias en `Inicio.html`: promedio, estrellas, formulario de nombre/calificación/comentario, listado vacío inicial y estado de confirmación. Actualmente los datos se guardan únicamente en `localStorage` del navegador como prototipo; para producción queda pendiente backend, base de datos, moderación, autenticación o protección contra spam.
+
+**2026-11-26** — La sección de reseñas se reorganizó como carrusel de testimonios de una reseña visible a la vez, con transición automática, y se añadió el botón flotante discreto “Califica Fixelar” para abrir el formulario. No se generan reseñas ficticias; el carrusel permanece en estado vacío hasta que existan comentarios.
+
+**2026-11-27** — Se ajustó la presentación de reseñas a un formato más sutil tipo notificación/testimonio. El botón “Califica Fixelar” queda debajo del título y el formulario se abre como modal flotante con fondo desenfocado, botón de cierre y comportamiento equivalente al acceso.
+
+**2026-11-27** — Se corrigió el centrado del modal de calificación. El formulario se monta directamente en `body` para que su posición sea relativa al viewport y la animación conserva `translate(-50%, -50%)` durante todo el estado abierto. Se actualizaron los parámetros de caché de `Inicio.css` y `Inicio.js` a `20261127-06`. Verificaciones: `node --check Modulos/Inicio/Frontend/Inicio.js` y `git diff --check` sin errores.
+
+**2026-11-27** — Se igualó el modal de calificación al modal de Acceso: ahora usa el mismo fondo desenfocado, contenedor centrado, ancho, radio, sombra, cierre superior y composición visual. Se eliminó la implementación lateral y el formulario ahora vive dentro de `#reviewModal` con `access-dialog`. Se actualizaron `Inicio.css` y `Inicio.js` a `20261127-07` para evitar caché anterior.
+
+**2026-11-27** — Se reforzó la aplicación del contenedor compartido `access-dialog` sobre el formulario de reseñas y se actualizó la versión de recursos a `20261127-08`, evitando que reglas del formulario alteren su dimensión o centrado.
+
+**2026-11-27** — Se corrigió la causa definitiva del desplazamiento vertical del modal de calificación: `#reviewModal` se mueve a `document.body` al iniciar, igual que el modal de Acceso, evitando que la animación de la sección de reseñas altere el contexto de `position: fixed`. Se mantiene el mismo contenedor `access-dialog` y se conserva el diseño existente. `Inicio.js` queda versionado como `20261127-09`.
+
+**2026-11-27** — Se bloqueó el redimensionamiento manual del campo de reseña con `resize: none`, para que el contenido no pueda ensanchar ni deformar la card modal. `Inicio.css` queda versionado como `20261127-10`.
+
+**2026-11-27** — Se redujo el ancho visual de las cards de reseñas: en escritorio muestran tres tarjetas compactas de hasta 240px, centradas y separadas uniformemente. El comportamiento responsive existente se conserva. `Inicio.css` queda versionado como `20261127-11`.
+
+**2026-11-27** — El carrusel de reseñas ahora muestra cuatro cards simultáneamente, con navegación anterior/siguiente y avance automático de una reseña por vez. Los controles se ocultan cuando no hay más de cuatro reseñas. En móvil se conserva la adaptación a una card por vista. `Inicio.css` queda versionado como `20261127-12`.
+
+**2026-11-27** — Se cambió el movimiento del carrusel para que las cuatro cards visibles se desplacen juntas como una pista horizontal: al avanzar salen por la izquierda y entra la siguiente por la derecha; al retroceder ocurre lo contrario. Se mantiene la transición automática, los controles y el comportamiento responsive. `Inicio.css` queda versionado como `20261127-13`.
+
+**2026-11-27** — El carrusel de reseñas ahora funciona en bucle circular. Se agregan copias técnicas de los extremos para que al llegar al final aparezca nuevamente la primera reseña sin dejar espacios vacíos; todas las reseñas se recorren en el mismo orden hacia ambos sentidos. `Inicio.css` queda versionado como `20261127-14`.
+
+**2026-12-01** — Se dejó disponible la web en el servidor local `http://127.0.0.1:4173` y se actualizó el versionado de `Inicio.css` y `Inicio.js` a `20261201-01` para cargar la implementación más reciente sin caché anterior. Verificación: respuesta HTTP 200.
+
+**2026-12-01** — Se corrigió el hueco al llegar a la última reseña. El carrusel ahora reordena físicamente las cards después de cada transición: la primera pasa al final al avanzar y la última pasa al inicio al retroceder. El movimiento conserva las cuatro cards visibles y continúa en bucle sin espacios vacíos. `Inicio.js` queda versionado como `20261201-02`.
+
+**2026-12-01** — Durante la verificación se eliminó una llamada residual a la función anterior del carrusel que provocaba un `ReferenceError` al cargar la página. El script vuelve a inicializarse con la nueva lógica circular y queda versionado como `20261201-03` para evitar caché anterior.
+
+**2026-12-01** — Se añadió desplazamiento horizontal por arrastre con mouse o touch para las reseñas. El gesto mueve el conjunto completo una posición y conserva el bucle circular; las flechas y el avance automático siguen usando la misma lógica. `Inicio.js` queda versionado como `20261201-04`.
+
+**2026-12-01** — Se reforzó la transición del carrusel forzando el cálculo del estado inicial antes de animar y se fijó el viewport de escritorio al ancho exacto de cuatro cards compactas. Esto evita saltos y huecos durante el reordenamiento circular. `Inicio.css` queda versionado como `20261201-02` y `Inicio.js` como `20261201-05`.
+
+**2026-12-01** — Se sincronizó el carrusel automático con la navegación manual. Las flechas y el arrastre pausan el temporizador mientras se interactúa y lo reinician desde cero después de cada movimiento, evitando interferencias o cambios inmediatos de posición. `Inicio.js` queda versionado como `20261201-06`.
+
+**2026-12-01** — Se corrigió la navegación hacia la derecha cuando coincidía con una transición automática. La acción manual ahora puede interrumpir la animación vigente, cancelar su temporizador pendiente y ejecutar inmediatamente el desplazamiento solicitado. `Inicio.js` queda versionado como `20261201-07`.
+
+**2026-12-01** — Se corrigió el rebote visual del desplazamiento hacia la derecha separando la preparación de la card y el inicio de la transición en frames consecutivos. También se limpian los temporizadores pendientes al finalizar o interrumpir una transición. `Inicio.js` queda versionado como `20261201-08`.
+
+**2026-12-01** — Se reforzó la cancelación de movimientos manuales o automáticos del carrusel. Si una transición hacia la derecha se interrumpe, se restaura el orden original de las cards antes de reiniciar el transform, evitando que el carrusel avance y luego se devuelva. `Inicio.js` queda versionado como `20261201-09`.
+
+**2026-12-01** — Se reemplazó el reordenamiento físico durante cada movimiento del carrusel de reseñas por una pista continua con copias al inicio y al final. Ahora avanzar y retroceder usan la misma transición, y el salto de continuidad se realiza solo cuando las copias están fuera de la ventana visible. Mientras una transición está activa, las acciones adicionales se ignoran para evitar rebotes. `Inicio.js` queda versionado como `20261201-10`.
+
+**2026-12-01** — Se corrigió la interferencia del avance automático después de un desplazamiento manual. El temporizador ahora se pausa mientras el cursor está sobre el carrusel, no se reinicia durante esa interacción y, en dispositivos táctiles, espera antes de volver a avanzar. Se cambió el temporizador a una secuencia controlada de `setTimeout` para evitar movimientos opuestos inesperados. `Inicio.js` queda versionado como `20261201-11`.
+
+**2026-12-01** — Se ajustó la pausa del carrusel para que cualquier desplazamiento manual, pulsación de flechas o interacción táctil desactive el automático y lo reactive exactamente después de 10 segundos sin nuevas acciones. Se eliminó la dependencia del estado de hover para que el comportamiento sea consistente en mouse, teclado y touch. `Inicio.js` queda versionado como `20261201-12`.
+
+**2026-12-01** — Se eliminó una referencia residual al estado de hover del temporizador del carrusel y se actualizó el versionado para asegurar que la corrección cargue sin caché. `Inicio.js` queda versionado como `20261201-13`.
+
+**2026-12-01** — Se aplicó al abanico de Aplicaciones la misma regla de interacción manual: flechas, arrastre y selección de una card pausan el avance automático; cada interacción reinicia un temporizador de 10 segundos y, al quedar quieto ese tiempo, el avance automático vuelve a activarse. Se eliminó la pausa permanente por hover y se mantuvo el diseño visual existente. `Inicio.js` queda versionado como `20261201-14`.
+
+**2026-12-01** — Se completó el flujo de arrastre del abanico de Aplicaciones: el temporizador se pausa al iniciar el gesto y se reinicia a 10 segundos al soltar después de desplazar las cards. `Inicio.js` queda versionado como `20261201-15`.
+
+**2026-12-01** — Se añadió `Experiencias` al navbar entre `Nosotros` y `Contacto`, enlazándolo con la sección `#reseñas`. También se actualizó la lista institucional de navegación en `AppConfig.js` para mantener la configuración alineada. `Inicio.html` queda versionado con `Inicio.js?v=20261201-16`.
+
+**Decisión pendiente de identidad** — `AppConfig.js` declara `Inter`, mientras que Inicio importa y utiliza `DM Sans` para texto y `Manrope` para encabezados. Soluciones sigue la implementación visual efectiva de Inicio; la unificación de esta declaración debe resolverse como una decisión global antes de cambiar `AppConfig.js`.
+
+**2026-11-17** — Se creó el sistema reutilizable `FixelarAlerts` en `Shared/Componentes/Alertas.js` y `Shared/Css/Alerts.css`. Incluye notificaciones de éxito, error, advertencia e información, autocierre configurable, cierre manual, roles ARIA, animación respetuosa con `prefers-reduced-motion` y adaptación a modo claro/oscuro. Se integró el contenedor global en `Modulos/Inicio/Frontend/Inicio.html` sin activar alertas automáticas todavía.
+
 **2026-11-13** — Se eliminó el emoji del mensaje inicial de WhatsApp porque algunos clientes lo mostraban como un rombo por incompatibilidad de codificación. El mensaje ahora usa texto limpio y se reforzó la visibilidad de los iconos del botón flotante. Se actualizó `Inicio.css` a `20261113-46`.
 
 **2026-11-13** — Se mejoró el mensaje inicial de WhatsApp del botón flotante para que sea más cercano, profesional y orientado a conocer las soluciones de Fixelar y su aplicación al negocio. Se actualizó la versión a `Inicio.css?v=20261113-45`.
